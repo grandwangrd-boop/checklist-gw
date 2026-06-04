@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Checklist GW</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+:root{--blue:#1e90ff;--blue2:#0a5fd8;--orange:#f5a623;--bg:#0a1628;--card:rgba(255,255,255,0.04);--border:rgba(30,144,255,0.2);--text:#c8ddf5;--muted:#5a8fcf;--green:#4ecb82;--red:#ff4d4d}
+body{background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+.grid-bg{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(30,144,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(30,144,255,0.05) 1px,transparent 1px);background-size:40px 40px;z-index:0}
+.page{display:none;min-height:100vh;position:relative;z-index:1}
+.page.active{display:flex;flex-direction:column}
+#pg-login{align-items:center;justify-content:center;padding:1rem}
+.stripe{position:fixed;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,var(--orange) 0,var(--orange) 18px,var(--blue) 18px,var(--blue) 36px);z-index:99}
+.lang-bar{display:flex;gap:8px;margin-bottom:1.5rem}
+.lb{background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.1);border-radius:20px;padding:4px 14px;font-size:11px;color:#fff;cursor:pointer}
+.lb.active{background:rgba(30,144,255,0.15);border-color:var(--blue)}
+.login-card{background:rgba(255,255,255,0.04);border:0.5px solid var(--border);border-radius:16px;width:100%;max-width:380px;overflow:hidden}
+.login-header{background:rgba(30,144,255,0.08);border-bottom:0.5px solid rgba(30,144,255,0.15);padding:1.2rem 1.5rem;display:flex;align-items:center;gap:12px}
+.logo-box{width:46px;height:46px;background:rgba(30,144,255,0.15);border:0.5px solid rgba(30,144,255,0.35);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.login-body{padding:1.4rem 1.5rem}
+.sys-ok{display:flex;align-items:center;gap:6px;background:rgba(78,203,130,0.08);border:0.5px solid rgba(78,203,130,0.2);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--green);margin-bottom:1.2rem}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.fl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.fi{width:100%;background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:9px 11px;font-size:13px;color:#fff;outline:none}
+.fi:focus{border-color:var(--blue)}.fi::placeholder{color:rgba(255,255,255,0.35)}
+.fw{margin-bottom:12px}
+.fs{width:100%;background:#0d1f38;border:0.5px solid rgba(255,255,255,0.15);border-radius:8px;padding:9px 11px;font-size:13px;color:#fff;outline:none;appearance:none}
+.fs option{background:#0d1f38;color:#fff}
+.sw{position:relative;margin-bottom:12px}
+.sw i{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#fff;font-size:12px;pointer-events:none}
+.btn{border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.2s}
+.btn-blue{background:var(--blue);color:#fff;width:100%}.btn-blue:hover{background:var(--blue2)}
+.btn-outline{background:rgba(30,144,255,0.08);border:0.5px solid rgba(30,144,255,0.3);color:var(--blue);width:100%;margin-top:8px}
+.divider{border:none;border-top:0.5px solid rgba(255,255,255,0.07);margin:14px 0}
+.lnk{font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline}
+.login-footer{background:rgba(0,0,0,0.2);border-top:0.5px solid rgba(255,255,255,0.06);padding:8px 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.bdg{font-size:9px;color:var(--muted);background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.08);border-radius:20px;padding:2px 8px}
+.navbar{background:rgba(10,22,40,0.95);border-bottom:0.5px solid var(--border);padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;backdrop-filter:blur(10px)}
+.nav-logo{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#fff}
+.nav-right{display:flex;align-items:center;gap:8px}
+.avatar{width:32px;height:32px;border-radius:50%;background:rgba(30,144,255,0.2);border:0.5px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--blue);cursor:pointer}
+.role-badge{font-size:10px;border-radius:20px;padding:2px 10px;font-weight:500}
+.role-admin{background:rgba(245,166,35,0.15);border:0.5px solid rgba(245,166,35,0.3);color:var(--orange)}
+.role-staff{background:rgba(30,144,255,0.15);border:0.5px solid rgba(30,144,255,0.3);color:var(--blue)}
+.content{padding:1rem;max-width:900px;margin:0 auto;width:100%}
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem}
+.sc{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:.8rem;text-align:center}
+.sn{font-size:22px;font-weight:600;margin-bottom:2px}
+.sl{font-size:10px;color:var(--muted)}
+.green{color:var(--green)}.red{color:var(--red)}.orange{color:var(--orange)}.blue{color:var(--blue)}
+.sec{font-size:13px;font-weight:500;color:#fff;margin-bottom:.7rem}
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1rem}
+.dept-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;transition:.2s}
+.dept-card:hover{border-color:var(--blue);background:rgba(30,144,255,0.08)}
+.prog-bar{height:3px;background:rgba(255,255,255,0.08);border-radius:3px;margin-top:8px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:var(--green)}
+.schedule-bar{background:rgba(30,144,255,0.06);border:0.5px solid rgba(30,144,255,0.15);border-radius:10px;padding:10px 12px;margin-bottom:1rem}
+.round-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid rgba(255,255,255,0.05);font-size:11px}
+.round-item:last-child{border-bottom:none}
+.rbadge{border-radius:20px;padding:2px 8px;font-size:10px}
+.rb-done{background:rgba(78,203,130,0.15);color:var(--green)}
+.rb-wait{background:rgba(245,166,35,0.15);color:var(--orange)}
+.rb-miss{background:rgba(255,77,77,0.15);color:var(--red)}
+.rb-soon{background:rgba(255,255,255,0.05);color:var(--muted);border:0.5px solid rgba(255,255,255,0.1)}
+.hist-item{background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.07);border-radius:8px;padding:.7rem 1rem;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.sb-pass{background:rgba(78,203,130,0.15);color:var(--green);border-radius:20px;padding:3px 10px;font-size:10px}
+.sb-fail{background:rgba(255,77,77,0.15);color:var(--red);border-radius:20px;padding:3px 10px;font-size:10px}
+.check-item{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:10px}
+.ci-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:.7rem}
+.ci-name{font-size:13px;color:#fff;line-height:1.4;flex:1}
+.ci-critical{background:rgba(255,77,77,0.15);border:0.5px solid rgba(255,77,77,0.3);border-radius:20px;padding:2px 8px;font-size:10px;color:var(--red);flex-shrink:0}
+.ci-actions{display:flex;gap:6px;margin-bottom:.7rem;flex-wrap:wrap}
+.ca{border:0.5px solid;border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer;transition:.2s}
+.ca-pass{border-color:rgba(78,203,130,0.3);color:var(--green);background:rgba(78,203,130,0.08)}
+.ca-pass:hover,.ca-pass.active{background:rgba(78,203,130,0.2);border-color:var(--green)}
+.ca-fail{border-color:rgba(255,77,77,0.3);color:var(--red);background:rgba(255,77,77,0.08)}
+.ca-fail:hover,.ca-fail.active{background:rgba(255,77,77,0.2);border-color:var(--red)}
+.ca-skip{border-color:rgba(255,255,255,0.1);color:var(--muted);background:rgba(255,255,255,0.04)}
+.ca-skip:hover,.ca-skip.active{background:rgba(255,255,255,0.1)}
+.ca-edit{border-color:rgba(245,166,35,0.3);color:var(--orange);background:rgba(245,166,35,0.08)}
+.ci-note{width:100%;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.08);border-radius:6px;padding:7px 9px;font-size:12px;color:#fff;resize:none;height:50px;outline:none;display:none}
+.ci-note::placeholder{color:rgba(255,255,255,0.3)}
+.ci-note.show{display:block}.ci-note.required{border-color:rgba(255,77,77,0.5)}
+.photo-sec{margin-top:8px;background:rgba(30,144,255,0.05);border:0.5px solid rgba(30,144,255,0.15);border-radius:8px;padding:8px}
+.photo-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.photo-tag{background:rgba(78,203,130,0.1);border:0.5px solid rgba(78,203,130,0.2);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px}
+.photo-tag span{cursor:pointer;color:var(--red)}
+.img-input{display:none}
+.img-btn{background:rgba(30,144,255,0.1);border:0.5px solid rgba(30,144,255,0.2);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--blue);cursor:pointer;display:inline-block}
+.edit-ovr{background:rgba(245,166,35,0.05);border:0.5px solid rgba(245,166,35,0.2);border-radius:8px;padding:8px;margin-top:6px;display:none}
+.edit-ovr.show{display:block}
+.edit-note{width:100%;background:rgba(255,255,255,0.04);border:0.5px solid rgba(245,166,35,0.3);border-radius:6px;padding:7px 9px;font-size:12px;color:#fff;resize:none;height:50px;outline:none}
+.ovr-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.btn-se{background:rgba(245,166,35,0.15);border:0.5px solid rgba(245,166,35,0.3);border-radius:6px;padding:5px 12px;font-size:11px;color:var(--orange);cursor:pointer}
+.btn-ce{background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:6px;padding:5px 12px;font-size:11px;color:var(--muted);cursor:pointer}
+.add-row{display:flex;gap:8px;margin-bottom:1rem;align-items:center}
+.add-inp{flex:1;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 11px;font-size:13px;color:#fff;outline:none}
+.add-inp::placeholder{color:rgba(255,255,255,0.3)}
+.btn-add{background:rgba(30,144,255,0.1);border:0.5px solid rgba(30,144,255,0.3);border-radius:8px;padding:8px 14px;color:var(--blue);font-size:13px;cursor:pointer;white-space:nowrap}
+.submit-sec{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem}
+.photo-req{border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.btn-submit{background:var(--blue);border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:500;color:#fff;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.btn-excel{background:rgba(34,139,34,0.15);border:0.5px solid rgba(34,139,34,0.3);border-radius:8px;padding:10px;font-size:13px;color:#5cb85c;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.alert{border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:8px;display:none}
+.alert.show{display:block}
+.alert-warn{background:rgba(245,166,35,0.1);border:0.5px solid rgba(245,166,35,0.3);color:var(--orange)}
+.alert-ok{background:rgba(78,203,130,0.1);border:0.5px solid rgba(78,203,130,0.3);color:var(--green)}
+.alert-err{background:rgba(255,77,77,0.1);border:0.5px solid rgba(255,77,77,0.3);color:var(--red)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,22,40,0.97);border-top:0.5px solid var(--border);display:flex;z-index:50;backdrop-filter:blur(10px)}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6rem .3rem;cursor:pointer;color:var(--muted);font-size:10px;gap:3px;border:none;background:none}
+.bn-item.active{color:var(--blue)}
+.bn-icon{font-size:20px}
+.ai-fab{position:fixed;bottom:70px;right:16px;width:44px;height:44px;border-radius:50%;background:var(--blue);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(30,144,255,0.3);z-index:60}
+.ai-panel{position:fixed;bottom:120px;right:16px;width:300px;max-height:400px;background:#0d1f38;border:0.5px solid var(--border);border-radius:16px;display:none;flex-direction:column;z-index:61;overflow:hidden}
+.ai-panel.open{display:flex}
+.ai-header{padding:.8rem 1rem;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ai-header span{font-size:13px;font-weight:500;color:#fff}
+.ai-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer}
+.ai-msgs{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:8px;min-height:150px;max-height:260px}
+.ai-msg{border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.5;max-width:90%}
+.ai-msg.bot{background:rgba(30,144,255,0.12);color:var(--text);align-self:flex-start}
+.ai-msg.user{background:rgba(30,144,255,0.25);color:#fff;align-self:flex-end}
+.ai-input-row{display:flex;gap:6px;padding:.7rem;border-top:0.5px solid var(--border)}
+.ai-input{flex:1;background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:6px 9px;font-size:12px;color:#fff;outline:none}
+.ai-send{background:var(--blue);border:none;border-radius:8px;padding:6px 10px;color:#fff;cursor:pointer;font-size:13px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:80;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:#0d1f38;border:0.5px solid var(--border);border-radius:16px;width:100%;max-width:380px;padding:1.5rem;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:15px;font-weight:500;color:#fff;margin-bottom:1rem}
+.modal-btns{display:flex;gap:8px;margin-top:1rem}
+.btn-mc{flex:1;background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:9px;color:var(--muted);cursor:pointer;font-size:13px}
+.btn-mok{flex:1;background:var(--blue);border:none;border-radius:8px;padding:9px;color:#fff;cursor:pointer;font-size:13px}
+pb{padding-bottom:70px;display:block}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="stripe"></div>
+
+<div id="pg-login" class="page active">
+  <div class="lang-bar" style="margin-top:2.5rem">
+    <div class="lb active" onclick="setLang('th')">🇹🇭 ไทย</div>
+    <div class="lb" onclick="setLang('mm')">🇲🇲 မြန်မာ</div>
+    <div class="lb" onclick="setLang('en')">🇬🇧 EN</div>
+  </div>
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo-box">🏭</div>
+      <div>
+        <div style="font-size:14px;font-weight:500;color:#fff">Checklist GW</div>
+        <div style="font-size:11px;color:var(--muted)">Production Check System</div>
+      </div>
+    </div>
+    <div class="login-body">
+      <div class="sys-ok"><div class="dot"></div><span id="sys-ok-text">ระบบพร้อมใช้งาน</span></div>
+      <div class="fl" id="lt-name-lbl">👤 ชื่อ - นามสกุล</div>
+      <input class="fi fw" id="inp-name" type="text" placeholder="กรอกชื่อ-นามสกุล"/>
+      <div class="fl" id="lt-factory-lbl">🏭 โรงงาน</div>
+      <div class="sw">
+        <select class="fs" id="inp-factory" onchange="updateLoginDept()">
+          <option value="" id="lt-factory-ph">เลือกโรงงาน</option>
+          <option value="วังแพค">วังแพค</option>
+          <option value="แกรนด์วัง">แกรนด์วัง</option>
+        </select><i>▾</i>
+      </div>
+      <div class="fl" id="lt-dept-lbl">🏗️ แผนก</div>
+      <div class="sw">
+        <select class="fs" id="inp-dept"><option value="" id="lt-dept-ph">เลือกแผนก</option></select><i>▾</i>
+      </div>
+      <div class="fl" id="lt-pass-lbl">🔒 รหัสผ่าน</div>
+      <input class="fi fw" id="inp-pass" type="password" placeholder="••••••••"/>
+      <div id="login-alert" class="alert alert-err"></div>
+      <hr class="divider"/>
+      <button class="btn btn-blue" onclick="doLogin()">เข้าสู่ระบบ</button>
+      <button class="btn btn-outline" onclick="showModal('register')">📝 สมัครสมาชิก</button>
+    </div>
+    <div class="login-footer">
+      <div class="sys-ok" style="margin:0"><div class="dot"></div><span style="font-size:10px">Online</span></div>
+      <div style="display:flex;gap:6px"><div class="bdg">🔒 Secured</div><div class="bdg">🤖 AI</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="pg-dash" class="page">
+  <div class="navbar">
+    <div class="nav-logo"><span>🏭</span> Checklist GW</div>
+    <div class="nav-right">
+      <div class="role-badge" id="nav-role-badge"></div>
+      <div class="avatar" id="nav-avatar" onclick="goPage('profile')">U</div>
+    </div>
+  </div>
+  <div class="content">
+    <div id="notify-area"></div>
+    <pb></pb>
+    <div class="stat4">
+      <div class="sc"><div class="sn green" id="d-pass">0</div><div class="sl">✅ ผ่าน</div></div>
+      <div class="sc"><div class="sn red" id="d-fail">0</div><div class="sl">❌ ไม่ผ่าน</div></div>
+      <div class="sc"><div class="sn orange" id="d-pending">0</div><div class="sl">⏳ รอตรวจ</div></div>
+      <div class="sc"><div class="sn blue" id="d-total">0</div><div class="sl">📋 รวม</div></div>
+    </div>
+    <div class="schedule-bar">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:12px;font-weight:500;color:#fff">⏰ รอบการตรวจวันนี้</div>
+        <div id="shift-badge" style="font-size:10px;background:rgba(30,144,255,0.15);border:0.5px solid rgba(30,144,255,0.3);color:var(--blue);border-radius:20px;padding:2px 8px">กะปกติ</div>
+      </div>
+      <div id="rounds-list"></div>
+    </div>
+    <div class="sec">📊 สรุปรายสัปดาห์</div>
+    <div style="background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem">
+      <div id="weekly-chart"></div>
+    </div>
+    <div id="admin-factory-switch" style="display:none;gap:8px;margin-bottom:1rem">
+      <div onclick="switchAdminFactory('วังแพค')" id="af-wp" style="background:rgba(30,144,255,0.2);border:0.5px solid var(--blue);border-radius:20px;padding:5px 14px;font-size:11px;color:var(--blue);cursor:pointer">🏭 วังแพค</div>
+      <div onclick="switchAdminFactory('แกรนด์วัง')" id="af-gw" style="background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:20px;padding:5px 14px;font-size:11px;color:var(--muted);cursor:pointer">🏭 แกรนด์วัง</div>
+    </div>
+    <div class="dept-grid" id="dept-grid"></div>
+    <div class="sec">📋 ประวัติล่าสุด</div>
+    <div id="history-list"><div style="font-size:12px;color:var(--muted)">ยังไม่มีประวัติ</div></div>
+  </div>
+  <pb></pb>
+</div>
+
+<div id="pg-check" class="page">
+  <div class="navbar">
+    <div class="nav-logo"><span>📋</span> Checklist GW</div>
+    <div class="nav-right"><div class="role-badge" id="check-role-badge"></div></div>
+  </div>
+  <div class="content">
+    <div onclick="goPage('dash')" style="display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer;font-size:13px;margin-bottom:1rem">◀ กลับหน้าหลัก</div>
+    <div style="background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.5rem;flex-wrap:wrap">
+        <div style="background:rgba(30,144,255,0.15);border:0.5px solid rgba(30,144,255,0.3);border-radius:20px;padding:3px 12px;font-size:11px;color:var(--blue)" id="ch-dept-badge">-</div>
+        <div style="font-size:11px;color:var(--muted)" id="ch-datetime"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px" id="ch-inspector"></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:8px;margin-bottom:4px"><span>ความคืบหน้า</span><span id="ch-prog-txt">0/0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="ch-prog-bar" style="width:0%"></div></div>
+    </div>
+    <div id="edit-mode-bar" style="display:none;background:rgba(245,166,35,0.08);border:0.5px solid rgba(245,166,35,0.25);border-radius:10px;padding:8px 12px;margin-bottom:10px;align-items:center;">
+      <div style="font-size:12px;color:var(--orange)">✏️ <span id="edit-role-label"></span></div>
+    </div>
+    <div id="alert-required" class="alert alert-warn"></div>
+    <div id="check-list"></div>
+    <div class="add-row" id="add-item-row" style="display:none">
+      <input class="add-inp" id="new-item-input" placeholder="เพิ่มรายการ..."/>
+      <button class="btn-add" onclick="addCustomItem()">เพิ่ม</button>
+    </div>
+    <div class="submit-sec">
+      <div class="photo-req" id="photo-req-bar">📷 <span id="photo-req-txt"></span></div>
+      <div id="submit-alert" class="alert"></div>
+      <button class="btn-submit" onclick="submitChecklist()">📤 ส่งผลการตรวจสอบ</button>
+      <button class="btn-excel" onclick="exportExcel()" id="btn-excel">📗 ดาวน์โหลด Excel</button>
+    </div>
+  </div>
+  <pb></pb>
+</div>
+
+<div id="pg-settings" class="page">
+  <div class="navbar">
+    <div class="nav-logo"><span>⚙️</span> จัดการรายการตรวจ</div>
+    <div class="nav-right"><div style="font-size:11px;color:var(--muted)">Admin Only</div></div>
+  </div>
+  <div class="content">
+    <pb></pb>
+    <div id="settings-dept-tabs" style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap"></div>
+    <div id="settings-items-list"></div>
+    <div class="add-row">
+      <input class="add-inp" id="settings-new-item" placeholder="เพิ่มรายการตรวจใหม่..."/>
+      <label style="font-size:11px;color:var(--red);display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap">
+        <input type="checkbox" id="settings-critical"/> ⚠️
+      </label>
+      <button class="btn-add" onclick="addSettingsItem()">เพิ่ม</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button onclick="saveSettingsItems()" style="flex:1;background:var(--green);border:none;border-radius:8px;padding:10px;color:#fff;font-size:13px;font-weight:500;cursor:pointer">💾 บันทึก</button>
+      <button onclick="resetSettingsItems()" style="background:rgba(255,77,77,0.1);border:0.5px solid rgba(255,77,77,0.3);border-radius:8px;padding:10px 14px;color:var(--red);font-size:12px;cursor:pointer">🔄 Reset</button>
+    </div>
+    <hr style="border:none;border-top:0.5px solid var(--border);margin:16px 0"/>
+    <div class="sec">👥 จัดการบัญชีพนักงาน</div>
+    <button onclick="syncUsersFromNotion()" style="width:100%;background:rgba(30,144,255,0.1);border:0.5px solid rgba(30,144,255,0.3);border-radius:8px;padding:10px;color:var(--blue);font-size:13px;cursor:pointer;margin-top:8px">🔄 Sync บัญชีจาก Notion</button>
+    <button onclick="clearAllUsers()" style="width:100%;background:rgba(255,77,77,0.1);border:0.5px solid rgba(255,77,77,0.3);border-radius:8px;padding:10px;color:var(--red);font-size:13px;cursor:pointer;margin-top:8px">🗑️ ล้างรายชื่อพนักงานทั้งหมด</button>
+    <div id="settings-alert" class="alert" style="margin-top:8px"></div>
+  </div>
+  <pb></pb>
+</div>
+
+<div id="pg-profile" class="page">
+  <div class="navbar">
+    <div class="nav-logo"><span>👤</span> โปรไฟล์</div>
+    <div class="nav-right">
+      <button class="btn" style="background:rgba(255,77,77,0.1);border:0.5px solid rgba(255,77,77,0.3);color:var(--red);padding:5px 12px;font-size:12px" onclick="doLogout()">ออกจากระบบ</button>
+    </div>
+  </div>
+  <div class="content">
+    <pb></pb>
+    <div style="background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:1rem">
+        <div style="width:56px;height:56px;border-radius:50%;background:rgba(30,144,255,0.15);border:0.5px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500;color:var(--blue)" id="prof-avatar">U</div>
+        <div>
+          <div style="font-size:15px;font-weight:500;color:#fff" id="prof-name">-</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px" id="prof-role-text"></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px" id="prof-dept">-</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px" id="prof-factory">-</div>
+        </div>
+      </div>
+      <div class="stat4">
+        <div class="sc"><div class="sn green" id="prof-pass">0</div><div class="sl">ผ่าน</div></div>
+        <div class="sc"><div class="sn red" id="prof-fail">0</div><div class="sl">ไม่ผ่าน</div></div>
+        <div class="sc"><div class="sn orange" id="prof-pending">0</div><div class="sl">รอตรวจ</div></div>
+        <div class="sc"><div class="sn blue" id="prof-total">0</div><div class="sl">รวม</div></div>
+      </div>
+    </div>
+    <div class="sec">📋 ประวัติการตรวจของฉัน</div>
+    <div id="prof-history"><div style="font-size:12px;color:var(--muted)">ยังไม่มีประวัติ</div></div>
+  </div>
+  <pb></pb>
+</div>
+
+<div class="bottom-nav" id="bottom-nav" style="display:none">
+  <button class="bn-item active" id="bn-dash" onclick="goPage('dash')"><span class="bn-icon">🏠</span><span>หน้าหลัก</span></button>
+  <button class="bn-item" id="bn-check" onclick="goPage('check')"><span class="bn-icon">📋</span><span>Checklist</span></button>
+  <button class="bn-item" id="bn-settings" onclick="goPage('settings')" style="display:none"><span class="bn-icon">⚙️</span><span>จัดการ</span></button>
+  <button class="bn-item" id="bn-profile" onclick="goPage('profile')"><span class="bn-icon">👤</span><span>โปรไฟล์</span></button>
+</div>
+
+<button class="ai-fab" id="ai-fab" style="display:none" onclick="toggleAI()">🤖</button>
+<div class="ai-panel" id="ai-panel">
+  <div class="ai-header"><span>🤖 AI</span><button class="ai-close" onclick="toggleAI()">✕</button></div>
+  <div class="ai-msgs" id="ai-msgs"><div class="ai-msg bot">สวัสดีครับ!</div></div>
+  <div class="ai-input-row">
+    <input class="ai-input" id="ai-input" placeholder="พิมพ์ถามได้เลย..." onkeydown="if(event.key==='Enter')sendAI()"/>
+    <button class="ai-send" onclick="sendAI()">➤</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbzOTecpnW54VUgysT8DWCiHfT-LJ-GGimq4mX6rLLfommNQ9sdiHeH3w_TB7hY0oD3Pjw/exec';
+var IMGBB_KEY = '7d7a99bee22ce83eee261517b62d8087';
+var MIN_PHOTOS = 2;
+
+var FACTORY_DEPTS = {
+  'วังแพค': ['พิมพ์,ตัด','เป่า','จัดส่ง'],
+  'แกรนด์วัง': ['ผลิตถุงซิป','ผลิตผ้า','ผลิตเนต','ผลิตเทป']
+};
+
+var state = {lang:'th', user:null, currentDept:'', checkItems:[], history:[], users:[], completedRounds:[], uploadingCount:0, isReviewing:false, reviewIdx:-1};
+
+var ACCOUNTS = [{name:'Admin', pass:'GW2026', role:'admin', factory:'วังแพค', dept:'พิมพ์,ตัด'}];
+
+var SHIFTS = {
+  normal: {name:'กะปกติ 08:00-17:00', rounds:[
+    {id:'n1', name:'ก่อนเข้าทำงาน',    time:'08:00', h:8,  m:0},
+    {id:'n2', name:'ระหว่างทำงานเช้า', time:'10:00', h:10, m:0},
+    {id:'n3', name:'ก่อนพักเที่ยง',    time:'11:45', h:11, m:45},
+    {id:'n4', name:'หลังพักเที่ยง',    time:'13:00', h:13, m:0},
+    {id:'n5', name:'ระหว่างทำงานบ่าย', time:'15:00', h:15, m:0},
+    {id:'n6', name:'ก่อนเลิกงาน',      time:'16:45', h:16, m:45}
+  ]},
+  ot: {name:'OT 18:00-20:00', rounds:[
+    {id:'o1', name:'เริ่ม OT',          time:'18:00', h:18, m:0},
+    {id:'o2', name:'ก่อนสิ้นสุด OT',   time:'19:45', h:19, m:45}
+  ]},
+  night: {name:'กะดึก 20:00-08:00', rounds:[
+    {id:'g1', name:'ก่อนเข้ากะดึก',    time:'20:00', h:20, m:0},
+    {id:'g2', name:'ระหว่างทำงาน',     time:'22:00', h:22, m:0},
+    {id:'g3', name:'ก่อนพักดึก',       time:'23:45', h:23, m:45},
+    {id:'g4', name:'หลังพักดึก',       time:'01:00', h:1,  m:0},
+    {id:'g5', name:'ระหว่างทำงาน',     time:'04:00', h:4,  m:0},
+    {id:'g6', name:'ก่อนสิ้นสุดกะ',   time:'07:45', h:7,  m:45}
+  ]}
+};
+
+var DEPTS = {
+  'ผลิตถุงซิป': {icon:'🧶', items:[
+    {name:'ตรวจสอบซิปติดแน่น',          critical:false},
+    {name:'ตรวจสอบขนาดถุงถูกต้อง',       critical:false},
+    {name:'ตรวจสอบรอยรั่ว',              critical:true},
+    {name:'ตรวจสอบความสะอาด',            critical:false},
+    {name:'ตรวจสอบสีสม่ำเสมอ',           critical:false},
+    {name:'ตรวจสอบแรงดึงซิป',            critical:true}
+  ]},
+  'ผลิตผ้า': {icon:'🪡', items:[
+    {name:'ตรวจสอบสีสม่ำเสมอ',           critical:false},
+    {name:'ตรวจสอบความหนาของผ้า',         critical:false},
+    {name:'ตรวจสอบไม่มีรอยขาด',          critical:true},
+    {name:'ตรวจสอบความตึงของด้าย',        critical:false},
+    {name:'ตรวจสอบขอบผ้าเรียบ',          critical:false},
+    {name:'ตรวจสอบความยาวม้วน',          critical:false}
+  ]},
+  'ผลิตเนต': {icon:'🕸️', items:[
+    {name:'ตรวจสอบตาข่ายสม่ำเสมอ',       critical:false},
+    {name:'ตรวจสอบความแข็งแรงของข้อต่อ', critical:true},
+    {name:'ตรวจสอบขนาดตาข่าย',           critical:false},
+    {name:'ตรวจสอบไม่มีรอยขาด',          critical:true},
+    {name:'ตรวจสอบความตึงของเส้น',       critical:false}
+  ]},
+  'ผลิตเทป': {icon:'📼', items:[
+    {name:'ตรวจสอบความกว้างถูกต้อง',     critical:false},
+    {name:'ตรวจสอบแรงยึดติด',            critical:true},
+    {name:'ตรวจสอบไม่มีฟองอากาศ',        critical:false},
+    {name:'ตรวจสอบความยาวม้วน',          critical:false},
+    {name:'ตรวจสอบความใสของเทป',         critical:false}
+  ]},
+  'พิมพ์,ตัด': {icon:'🖨️', items:[
+    {name:'ตรวจสอบการพิมพ์สีถูกต้อง',   critical:false},
+    {name:'ตรวจสอบขนาดการตัดถูกต้อง',   critical:false},
+    {name:'ตรวจสอบไม่มีรอยเปื้อน',      critical:true},
+    {name:'ตรวจสอบความคมของใบมีด',      critical:true},
+    {name:'ตรวจสอบความเรียบร้อยของงาน', critical:false}
+  ]},
+  'เป่า': {icon:'💨', items:[
+    {name:'ตรวจสอบอุณหภูมิการเป่า',      critical:true},
+    {name:'ตรวจสอบความหนาสม่ำเสมอ',      critical:false},
+    {name:'ตรวจสอบไม่มีฟองอากาศ',        critical:true},
+    {name:'ตรวจสอบขนาดถูกต้อง',          critical:false},
+    {name:'ตรวจสอบความใสของผลิตภัณฑ์',  critical:false}
+  ]},
+  'จัดส่ง': {icon:'🚚', items:[
+    {name:'ตรวจสอบจำนวนสินค้าถูกต้อง',  critical:true},
+    {name:'ตรวจสอบการบรรจุหีบห่อ',       critical:false},
+    {name:'ตรวจสอบป้ายชื่อถูกต้อง',      critical:true},
+    {name:'ตรวจสอบสภาพสินค้าไม่เสียหาย',critical:false},
+    {name:'ตรวจสอบเอกสารการจัดส่ง',     critical:false}
+  ]}
+};
+
+function el(id) { return document.getElementById(id); }
+function setEl(id, v) { var e = el(id); if (e) e.textContent = v; }
+function rc(r) { return r === 'admin' ? 'role-admin' : 'role-staff'; }
+function isAdmin() { return state.user && state.user.role === 'admin'; }
+function roleLabel(r) { return r === 'admin' ? '👑 Admin' : '👷 พนักงาน'; }
+
+function loadUsersFromNotion() {
+  try {
+    var cached = localStorage.getItem('gw_users');
+    if (cached) { state.users = JSON.parse(cached); }
+  } catch(e) {}
+  fetch(GAS_URL + '?action=getusers')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.success && d.users) {
+        state.users = d.users.filter(function(u) { return u.name && u.pass; });
+        try { localStorage.setItem('gw_users', JSON.stringify(state.users)); } catch(e) {}
+      }
+    })
+    .catch(function() {});
+}
+
+function syncLoginUsers() {
+  var alertEl = el('login-alert');
+  alertEl.textContent = '⏳ กำลังโหลดข้อมูลบัญชี...'; alertEl.className = 'alert alert-warn show';
+  try { localStorage.removeItem('gw_users'); } catch(e) {}
+  fetchUsersJSONP(function(d) {
+    if (d && d.success && d.users) {
+      state.users = d.users.filter(function(u) { return u.name && u.pass; });
+      try { localStorage.setItem('gw_users', JSON.stringify(state.users)); } catch(e) {}
+      alertEl.textContent = '✅ โหลดสำเร็จ! พบ ' + state.users.length + ' บัญชี กรุณา Login ใหม่';
+      alertEl.className = 'alert alert-ok show';
+    } else {
+      alertEl.textContent = '❌ โหลดไม่สำเร็จ กรุณาลองใหม่';
+      alertEl.className = 'alert alert-err show';
+    }
+  });
+}
+function updateLoginDept() {
+  var f = el('inp-factory').value;
+  var d = el('inp-dept');
+  d.innerHTML = '<option value="">เลือกแผนก</option>';
+  var depts = FACTORY_DEPTS[f] || [];
+  for (var i = 0; i < depts.length; i++) {
+    var o = document.createElement('option');
+    o.value = depts[i]; o.textContent = depts[i];
+    d.appendChild(o);
+  }
+}
+
+function updateRegDept() {
+  var f = el('reg-factory').value;
+  var d = el('reg-dept');
+  d.innerHTML = '<option value="">เลือกแผนก</option>';
+  var depts = FACTORY_DEPTS[f] || [];
+  for (var i = 0; i < depts.length; i++) {
+    var o = document.createElement('option');
+    o.value = depts[i]; o.textContent = depts[i];
+    d.appendChild(o);
+  }
+}
+
+var LANG = {
+  th: {
+    online:'ระบบพร้อมใช้งาน', nameLbl:'👤 ชื่อ - นามสกุล', namePh:'กรอกชื่อ-นามสกุล',
+    factoryLbl:'🏭 โรงงาน', factoryPh:'เลือกโรงงาน',
+    deptLbl:'🏗️ แผนก', deptPh:'เลือกแผนก',
+    passLbl:'🔒 รหัสผ่าน', passPh:'••••••••',
+    loginBtn:'เข้าสู่ระบบ', regBtn:'📝 สมัครสมาชิก',
+    regTitle:'📝 สมัครสมาชิก', regSubmit:'สมัคร', cancel:'ยกเลิก',
+    errFill:'⚠️ กรุณากรอกข้อมูลให้ครบ', errLogin:'⚠️ ชื่อ/รหัสผ่านไม่ถูกต้อง',
+    errDup:'⚠️ ชื่อนี้มีอยู่แล้ว', regPending:'⏳ กำลังสมัคร...',
+    regOk:'✅ สมัครสำเร็จ! เข้าสู่ระบบได้เลย',
+    passBtn:'✅ ผ่าน', failBtn:'❌ ไม่ผ่าน', skipBtn:'⏭️ ข้าม',
+    notePh:'📝 กรอกสาเหตุที่ไม่ผ่าน (จำเป็น)',
+    warnAllSkip:'⚠️ ทุกรายการถูกข้ามหมด กรุณาตรวจสอบอย่างน้อย 1 รายการ'
+  },
+  mm: {
+    online:'စနစ်အသင့်ဖြစ်နေသည်', nameLbl:'👤 အမည် - မျိုးနွယ်', namePh:'အမည်ထည့်ပါ',
+    factoryLbl:'🏭 စက်ရုံ', factoryPh:'စက်ရုံရွေးပါ',
+    deptLbl:'🏗️ ဌာန', deptPh:'ဌာနရွေးပါ',
+    passLbl:'🔒 စကားဝှက်', passPh:'••••••••',
+    loginBtn:'ဝင်ရောက်မည်', regBtn:'📝 အကောင့်ဖွင့်မည်',
+    regTitle:'📝 အကောင့်ဖွင့်မည်', regSubmit:'မှတ်ပုံတင်', cancel:'မလုပ်တော့',
+    errFill:'⚠️ အချက်အလက်အားလုံးဖြည့်ပါ', errLogin:'⚠️ အမည်/စကားဝှက် မှားသည်',
+    errDup:'⚠️ ဤအမည်ရှိပြီးသား', regPending:'⏳ မှတ်ပုံတင်နေသည်...',
+    regOk:'✅ မှတ်ပုံတင်ပြီး! ဝင်ရောက်နိုင်သည်',
+    passBtn:'✅ အောင်', failBtn:'❌ မအောင်', skipBtn:'⏭️ ကျော်',
+    notePh:'📝 အကြောင်းရင်း (လိုအပ်သည်)',
+    warnAllSkip:'⚠️ အကြောင်းများအားလုံးကျော်နေသည်'
+  },
+  en: {
+    online:'System Ready', nameLbl:'👤 Full Name', namePh:'Enter full name',
+    factoryLbl:'🏭 Factory', factoryPh:'Select Factory',
+    deptLbl:'🏗️ Department', deptPh:'Select Dept',
+    passLbl:'🔒 Password', passPh:'••••••••',
+    loginBtn:'Login', regBtn:'📝 Register',
+    regTitle:'📝 Register', regSubmit:'Register', cancel:'Cancel',
+    errFill:'⚠️ Please fill in all fields', errLogin:'⚠️ Invalid name or password',
+    errDup:'⚠️ Name already exists', regPending:'⏳ Registering...',
+    regOk:'✅ Registered! You can now login',
+    passBtn:'✅ Pass', failBtn:'❌ Fail', skipBtn:'⏭️ Skip',
+    notePh:'📝 Reason (required)',
+    warnAllSkip:'⚠️ All items skipped. Please check at least 1 item'
+  }
+};
+
+function setLang(l) {
+  state.lang = l;
+  document.querySelectorAll('.lb').forEach(function(b, i) {
+    b.classList.toggle('active', ['th','mm','en'][i] === l);
+  });
+  var t = LANG[l] || LANG.th;
+  setEl('sys-ok-text', t.online);
+  setEl('lt-name-lbl',    t.nameLbl);
+  setEl('lt-factory-lbl', t.factoryLbl);
+  setEl('lt-dept-lbl',    t.deptLbl);
+  setEl('lt-pass-lbl',    t.passLbl);
+  var ni = el('inp-name'); if (ni) { ni.placeholder = t.namePh; }
+  var pi = el('inp-pass'); if (pi) { pi.placeholder = t.passPh; }
+  var fph = el('lt-factory-ph'); if (fph) { fph.textContent = t.factoryPh; }
+  var dph = el('lt-dept-ph');    if (dph) { dph.textContent = t.deptPh; }
+  var loginBtn = document.querySelector('#pg-login .btn-blue');
+  if (loginBtn) { loginBtn.textContent = t.loginBtn; }
+  var regBtn = document.querySelector('#pg-login .btn-outline');
+  if (regBtn) { regBtn.textContent = t.regBtn; }
+}
+
+function doLogin() {
+  var name = el('inp-name').value.trim();
+  var factory = el('inp-factory').value;
+  var dept = el('inp-dept').value;
+  var pass = el('inp-pass').value;
+  var alertEl = el('login-alert');
+  if (!name || !pass) { alertEl.textContent = '⚠️ กรุณากรอกข้อมูลให้ครบ'; alertEl.className = 'alert alert-err show'; return; }
+  var allUsers = ACCOUNTS.concat(state.users);
+  var account = null;
+  for (var i = 0; i < allUsers.length; i++) {
+    if (allUsers[i].name === name && allUsers[i].pass === pass) { account = allUsers[i]; break; }
+  }
+  if (!account) {
+    alertEl.textContent = (LANG[state.lang]||LANG.th).errLogin;
+    alertEl.className = 'alert alert-err show'; return;
+  }
+  state.user = {name:account.name, factory:account.factory, dept:account.dept, role:account.role};
+  alertEl.className = 'alert';
+  var ini = name.split(' ').map(function(w) { return w[0] || ''; }).join('').substring(0,2).toUpperCase();
+  setEl('nav-avatar', ini); setEl('prof-avatar', ini); setEl('prof-name', name);
+  setEl('prof-role-text', roleLabel(account.role));
+  setEl('prof-dept', 'แผนก: ' + account.dept);
+  setEl('prof-factory', 'โรงงาน: ' + account.factory);
+  el('nav-role-badge').textContent = roleLabel(account.role);
+  el('nav-role-badge').className = 'role-badge ' + rc(account.role);
+  var st = el('bn-settings');
+  if (st) { st.style.display = account.role === 'admin' ? 'flex' : 'none'; }
+  var afs = el('admin-factory-switch');
+  if (afs) { afs.style.display = account.role === 'admin' ? 'flex' : 'none'; }
+  loadRounds(); loadHistory(); updateDashStats(); renderDepts(); renderRounds();
+  goPage('dash');
+  el('bottom-nav').style.display = 'flex';
+  el('ai-fab').style.display = 'flex';
+}
+
+function doLogout() {
+  state.user = null; state.currentDept = ''; state.checkItems = []; state.completedRounds = [];
+  state.isReviewing = false; state.reviewIdx = -1; state.uploadingCount = 0; state.history = [];
+  el('bottom-nav').style.display = 'none'; el('ai-fab').style.display = 'none';
+  el('inp-name').value = ''; el('inp-pass').value = '';
+  el('inp-factory').value = '';
+  el('inp-dept').innerHTML = '<option value="">เลือกแผนก</option>';
+  goPage('login');
+}
+
+function getShift() {
+  var h = new Date().getHours();
+  if (h >= 8 && h < 17) { return 'normal'; }
+  if (h >= 18 && h < 20) { return 'ot'; }
+  return 'night';
+}
+
+function getRoundStatus(r) {
+  var now = new Date();
+  var cur = now.getHours() * 60 + now.getMinutes();
+  var rm = r.h * 60 + r.m;
+  if (state.completedRounds.indexOf(r.id) >= 0) { return 'done'; }
+  if (cur < rm) { return 'soon'; }
+  if (cur >= rm && cur < rm + 30) { return 'wait'; }
+  return 'miss';
+}
+
+function getCurrentRound() {
+  var sh = getShift();
+  var shift = SHIFTS[sh];
+  var now = new Date();
+  var cur = now.getHours() * 60 + now.getMinutes();
+  var i, r, rm;
+  // หารอบที่ผ่านมาแล้วแต่ยังไม่ได้ทำ
+  for (i = 0; i < shift.rounds.length; i++) {
+    r = shift.rounds[i];
+    rm = r.h * 60 + r.m;
+    if (rm <= cur && state.completedRounds.indexOf(r.id) < 0) {
+      return r;
+    }
+  }
+  // ถ้าทำครบแล้ว หารอบถัดไป
+  for (i = 0; i < shift.rounds.length; i++) {
+    r = shift.rounds[i];
+    rm = r.h * 60 + r.m;
+    if (rm > cur) { return r; }
+  }
+  return shift.rounds[shift.rounds.length - 1];
+}
+
+function switchAdminFactory(f) {
+  state.user.factory = f;
+  var wp = el('af-wp'); var gw = el('af-gw');
+  if (wp) { wp.style.background = f==='วังแพค'?'rgba(30,144,255,0.2)':'rgba(255,255,255,0.04)'; wp.style.borderColor = f==='วังแพค'?'var(--blue)':'rgba(255,255,255,0.1)'; wp.style.color = f==='วังแพค'?'var(--blue)':'var(--muted)'; }
+  if (gw) { gw.style.background = f==='แกรนด์วัง'?'rgba(30,144,255,0.2)':'rgba(255,255,255,0.04)'; gw.style.borderColor = f==='แกรนด์วัง'?'var(--blue)':'rgba(255,255,255,0.1)'; gw.style.color = f==='แกรนด์วัง'?'var(--blue)':'var(--muted)'; }
+  renderDepts(); updateDashStats();
+  // อัปเดต Settings ถ้าอยู่หน้านั้น
+  if (el('pg-settings').classList.contains('active')) { settingsDept = ''; renderSettingsPage(); }
+}
+function renderWeeklyChart() {
+  var chart = el('weekly-chart'); if (!chart) { return; }
+  var days = ['จ','อ','พ','พฤ','ศ','ส','อา'];
+  var now = new Date();
+  var dow = now.getDay(); // 0=อา
+  // หาวันจันทร์ของสัปดาห์นี้
+  var monday = new Date(now);
+  monday.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1));
+  monday.setHours(0,0,0,0);
+
+  // สร้าง array 7 วัน
+  var weekData = [];
+  for (var d = 0; d < 7; d++) {
+    var day = new Date(monday); day.setDate(monday.getDate() + d);
+    weekData.push({label: days[d], date: day.toLocaleDateString(), pass:0, fail:0, isToday: day.toLocaleDateString() === now.toLocaleDateString()});
+  }
+
+  // กรองประวัติ
+  var filtered = state.history.filter(function(h) {
+    return isAdmin() ? h.factory === state.user.factory : h.by === state.user.name;
+  });
+  filtered.forEach(function(h) {
+    var hDate = h.date.split(' ')[0];
+    for (var i = 0; i < weekData.length; i++) {
+      if (weekData[i].date === hDate) { weekData[i].pass += h.pass; weekData[i].fail += h.fail; break; }
+    }
+  });
+
+  var maxVal = 1;
+  weekData.forEach(function(d) { if (d.pass + d.fail > maxVal) { maxVal = d.pass + d.fail; } });
+
+  var barH = 80; var barW = 28; var gap = 14; var totalW = (barW + gap) * 7 - gap;
+  var svgH = barH + 50;
+
+  var svg = '<svg viewBox="0 0 ' + (totalW + 20) + ' ' + svgH + '" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">';
+
+  weekData.forEach(function(d, i) {
+    var x = i * (barW + gap) + 10;
+    var total = d.pass + d.fail;
+    var passH = total ? Math.round((d.pass / maxVal) * barH) : 0;
+    var failH = total ? Math.round((d.fail / maxVal) * barH) : 0;
+    var emptyH = barH - passH - failH;
+
+    // Today highlight
+    if (d.isToday) {
+      svg += '<rect x="' + (x-4) + '" y="0" width="' + (barW+8) + '" height="' + barH + '" rx="6" fill="rgba(30,144,255,0.06)"/>';
+    }
+
+    // Empty bar bg
+    svg += '<rect x="' + x + '" y="0" width="' + barW + '" height="' + barH + '" rx="4" fill="rgba(255,255,255,0.04)"/>';
+
+    if (total > 0) {
+      // Pass bar (bottom)
+      if (passH > 0) {
+        svg += '<rect x="' + x + '" y="' + (barH - passH) + '" width="' + barW + '" height="' + passH + '" rx="4" fill="#4ecb82"/>';
+      }
+      // Fail bar (on top of pass)
+      if (failH > 0) {
+        svg += '<rect x="' + x + '" y="' + (barH - passH - failH) + '" width="' + barW + '" height="' + failH + '" rx="4" fill="#ff4d4d"/>';
+      }
+      // Number on top
+      svg += '<text x="' + (x + barW/2) + '" y="' + (barH - passH - failH - 5) + '" text-anchor="middle" font-size="9" fill="#c8ddf5">' + total + '</text>';
+    }
+
+    // Day label
+    var labelColor = d.isToday ? '#1e90ff' : '#5a8fcf';
+    var fontWeight = d.isToday ? 'bold' : 'normal';
+    svg += '<text x="' + (x + barW/2) + '" y="' + (barH + 14) + '" text-anchor="middle" font-size="10" fill="' + labelColor + '" font-weight="' + fontWeight + '">' + d.label + '</text>';
+
+    // Pass/fail numbers below
+    if (total > 0) {
+      svg += '<text x="' + (x + barW/2) + '" y="' + (barH + 26) + '" text-anchor="middle" font-size="8" fill="#4ecb82">+' + d.pass + '</text>';
+      svg += '<text x="' + (x + barW/2) + '" y="' + (barH + 36) + '" text-anchor="middle" font-size="8" fill="#ff4d4d">-' + d.fail + '</text>';
+    }
+  });
+
+  svg += '</svg>';
+
+  // Legend
+  var legend = '<div style="display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:11px">' +
+    '<div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:2px;background:#4ecb82"></div><span style="color:var(--muted)">ผ่าน</span></div>' +
+    '<div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:2px;background:#ff4d4d"></div><span style="color:var(--muted)">ไม่ผ่าน</span></div>' +
+    '<div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:2px;background:rgba(30,144,255,0.2)"></div><span style="color:var(--blue)">วันนี้</span></div>' +
+    '</div>';
+
+  chart.innerHTML = svg + legend;
+}
+function renderWeeklyChartIfNeeded() { if (el('pg-dash').classList.contains('active')) { renderWeeklyChart(); } }
+function saveHistory() {
+  try { localStorage.setItem('gw_history_' + state.user.name, JSON.stringify(state.history.slice(-100))); } catch(e) {}
+}
+function loadHistory() {
+  try { var s = localStorage.getItem('gw_history_' + state.user.name); if (s) { state.history = JSON.parse(s); } else { state.history = []; } } catch(e) { state.history = []; }
+}
+function getRoundsKey() {
+  var today = new Date().toLocaleDateString();
+  return 'rounds_' + (state.user ? state.user.name : '') + '_' + today;
+}
+
+function saveRounds() {
+  try { localStorage.setItem(getRoundsKey(), JSON.stringify(state.completedRounds)); } catch(e) {}
+}
+
+function loadRounds() {
+  try {
+    var s = localStorage.getItem(getRoundsKey());
+    state.completedRounds = s ? JSON.parse(s) : [];
+  } catch(e) { state.completedRounds = []; }
+}
+
+function renderRounds() {
+  var sh = getShift();
+  var shift = SHIFTS[sh];
+  setEl('shift-badge', shift.name);
+  var html = '';
+  for (var i = 0; i < shift.rounds.length; i++) {
+    var r = shift.rounds[i];
+    var s = getRoundStatus(r);
+    var b = s === 'done' ? '<span class="rbadge rb-done">✅ ทำแล้ว</span>' :
+            s === 'wait' ? '<span class="rbadge rb-wait">⏳ รอตรวจ</span>' :
+            s === 'miss' ? '<span class="rbadge rb-miss">⚠️ ไม่ได้ทำ</span>' :
+            '<span class="rbadge rb-soon">ยังไม่ถึงเวลา</span>';
+    html += '<div class="round-item"><span style="color:var(--text)">' + r.name + '</span>' +
+            '<div style="display:flex;align-items:center;gap:6px"><span style="font-size:10px;color:var(--muted)">' + r.time + '</span>' + b + '</div></div>';
+  }
+  el('rounds-list').innerHTML = html;
+}
+
+function getDeptItems(dept) {
+  try { var s = localStorage.getItem('items_' + dept); if (s) { return JSON.parse(s); } } catch(e) {}
+  var info = DEPTS[dept] || {items:[]};
+  return info.items.map(function(it) { return {name:it.name, critical:it.critical}; });
+}
+
+function renderDepts() {
+  var grid = el('dept-grid');
+  if (!grid) { return; }
+  grid.innerHTML = '';
+  var factoryDepts = FACTORY_DEPTS[state.user.factory] || [];
+  for (var i = 0; i < factoryDepts.length; i++) {
+    var d = factoryDepts[i];
+    if (!isPriv() && d !== state.user.dept) { continue; }
+    var info = DEPTS[d] || {icon:'📋'};
+    var checked = false;
+    for (var j = 0; j < state.history.length; j++) {
+      if (state.history[j].dept === d && (isAdmin() || state.history[j].by === state.user.name)) { checked = true; break; }
+    }
+    var card = document.createElement('div');
+    card.className = 'dept-card';
+    if (d === state.user.dept && !isAdmin()) { card.style.borderColor = 'var(--blue)'; }
+    card.innerHTML = '<div style="font-size:26px;margin-bottom:.4rem">' + info.icon + (checked ? ' ✅' : '') + '</div>' +
+      '<div style="font-size:13px;font-weight:500;color:#fff;margin-bottom:3px">' + d + '</div>' +
+      '<div style="font-size:11px;color:var(--muted)">' + getDeptItems(d).length + ' รายการ</div>' +
+      '<div class="prog-bar"><div class="prog-fill" style="width:' + (checked ? 100 : 0) + '%"></div></div>';
+    (function(dept) { card.onclick = function() { openChecklist(dept); }; })(d);
+    grid.appendChild(card);
+  }
+}
+
+function updateDashStats() {
+  // Dashboard — กรองตาม factory ที่ Admin เลือก
+  var dashH = state.history.filter(function(h) { return isPriv() ? h.factory === state.user.factory : h.by === state.user.name; });
+  var dPass = 0, dFail = 0, dChecked = [];
+  for (var i = 0; i < dashH.length; i++) { dPass += dashH[i].pass; dFail += dashH[i].fail; if (dChecked.indexOf(dashH[i].dept) < 0) { dChecked.push(dashH[i].dept); } }
+  var factoryDepts = FACTORY_DEPTS[state.user.factory] || [];
+  var pending = Math.max(0, (isAdmin() ? factoryDepts.length : 1) - dChecked.length);
+  setEl('d-pass', dPass); setEl('d-fail', dFail); setEl('d-total', dPass + dFail); setEl('d-pending', pending);
+  // Profile — แสดงสถิติของตัวเองเสมอ
+  var myH = state.history.filter(function(h) { return h.by === state.user.name; });
+  var mPass = 0, mFail = 0;
+  for (var j = 0; j < myH.length; j++) { mPass += myH[j].pass; mFail += myH[j].fail; }
+  setEl('prof-pass', mPass); setEl('prof-fail', mFail); setEl('prof-total', mPass + mFail); setEl('prof-pending', 0);
+  renderHistory();
+}
+
+function renderHistory() {
+  // Dashboard history — กรองตาม factory ที่ Admin เลือก
+  var dashH = state.history.filter(function(h) {
+    return isAdmin() ? h.factory === state.user.factory : h.by === state.user.name;
+  }).slice().reverse();
+  // Profile history — แสดงของตัวเองเสมอ
+  var myH = state.history.filter(function(h) { return h.by === state.user.name; }).slice().reverse();
+
+  function buildHtml(list) {
+    if (!list.length) { return '<div style="font-size:12px;color:var(--muted)">ยังไม่มีประวัติ</div>'; }
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var h = list[i];
+      var idx = state.history.indexOf(h);
+      var icon = (DEPTS[h.dept] || {icon:'📋'}).icon;
+      html += '<div class="hist-item">' +
+        '<div><div style="font-size:12px;color:var(--text)">' + icon + ' ' + h.dept + '</div>' +
+        '<div style="font-size:11px;color:var(--muted);margin-top:2px">' + h.date + ' — ' + h.by + (isAdmin() ? ' (' + (h.factory||'') + ')' : '') + '</div></div>' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+        '<div class="' + (h.pass >= h.fail ? 'sb-pass' : 'sb-fail') + '">✅' + h.pass + ' ❌' + h.fail + '</div>' +
+        (isPriv() ? '<div onclick="reviewHistory(' + idx + ')" style="cursor:pointer;font-size:11px;color:var(--orange);text-decoration:underline">✏️</div>' : '') +
+        '</div></div>';
+    }
+    return html;
+  }
+
+  el('history-list').innerHTML = buildHtml(dashH);
+  el('prof-history').innerHTML = buildHtml(myH);
+}
+
+function openChecklist(dept) {
+  state.currentDept = dept;
+  state.isReviewing = false; state.reviewIdx = -1; state.uploadingCount = 0;
+  var btn = document.querySelector('.btn-submit');
+  if (btn) { btn.innerHTML = '📤 ส่งผลการตรวจสอบ'; }
+  var exBtn = el('btn-excel');
+  if (exBtn) { exBtn.style.opacity = '1'; }
+  var info = DEPTS[dept] || {icon:'📋'};
+  var items = getDeptItems(dept);
+  state.checkItems = [];
+  for (var i = 0; i < items.length; i++) {
+    state.checkItems.push({id:i, name:items[i].name, critical:items[i].critical || false, status:'', note:'', photos:[], photoLinks:[], custom:false, editNote:'', edited:false, editBy:'', showEdit:false});
+  }
+  var r = roleLabel(state.user.role);
+  el('check-role-badge').textContent = r;
+  el('check-role-badge').className = 'role-badge ' + rc(state.user.role);
+  el('ch-dept-badge').textContent = dept + ' ' + info.icon;
+  el('ch-inspector').textContent = '👤 ' + state.user.name + ' (' + r + ')';
+  var now = new Date();
+  el('ch-datetime').textContent = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  el('alert-required').className = 'alert alert-warn';
+  el('submit-alert').className = 'alert';
+  el('edit-mode-bar').style.display = isPriv() ? 'flex' : 'none';
+  if (isPriv()) { setEl('edit-role-label', r); }
+  el('add-item-row').style.display = isPriv() ? 'flex' : 'none';
+  renderChecklist(); goPage('check');
+}
+
+function getTotalPhotos() {
+  var t = 0;
+  for (var i = 0; i < state.checkItems.length; i++) {
+    t += state.checkItems[i].photoLinks.length; // เช็คจาก links ที่อัปโหลดสำเร็จเท่านั้น
+  }
+  return t;
+}
+
+function updatePhotoReqBar() {
+  var bar = el('photo-req-bar'); var txt = el('photo-req-txt');
+  if (!bar || !txt) { return; }
+  var total = getTotalPhotos();
+  if (total >= MIN_PHOTOS) {
+    bar.style.cssText = 'border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:10px;display:flex;align-items:center;gap:6px;background:rgba(78,203,130,0.08);border:0.5px solid rgba(78,203,130,0.2)';
+    txt.style.color = 'var(--green)'; txt.textContent = '✅ อัปโหลดรูปครบแล้ว (' + total + '/' + MIN_PHOTOS + ')';
+  } else if (state.uploadingCount > 0) {
+    bar.style.cssText = 'border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:10px;display:flex;align-items:center;gap:6px;background:rgba(30,144,255,0.08);border:0.5px solid rgba(30,144,255,0.2)';
+    txt.style.color = 'var(--blue)'; txt.textContent = '⏳ กำลังอัปโหลด ' + state.uploadingCount + ' รูป...';
+  } else {
+    bar.style.cssText = 'border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:10px;display:flex;align-items:center;gap:6px;background:rgba(245,166,35,0.08);border:0.5px solid rgba(245,166,35,0.2)';
+    txt.style.color = 'var(--orange)'; txt.textContent = '⚠️ ต้องแนบรูปอย่างน้อย ' + MIN_PHOTOS + ' รูป (' + total + '/' + MIN_PHOTOS + ')';
+  }
+}
+
+function renderChecklist() {
+  var list = el('check-list');
+  if (!list) { return; }
+  list.innerHTML = '';
+  var t = LANG[state.lang] || LANG.th;
+  for (var idx = 0; idx < state.checkItems.length; idx++) {
+    var item = state.checkItems[idx];
+    var div = document.createElement('div');
+    div.className = 'check-item';
+    var photosHtml = '';
+    for (var pi = 0; pi < item.photos.length; pi++) {
+      photosHtml += '<div class="photo-tag">📷 ' + item.photos[pi] + ' <span onclick="removePhoto(' + item.id + ',' + pi + ')">✕</span></div>';
+    }
+    var t = LANG[state.lang] || LANG.th;
+    var editHtml = '';
+    if (isPriv()) {
+      editHtml = '<div class="edit-ovr' + (item.showEdit ? ' show' : '') + '" id="edit-' + item.id + '">' +
+        '<textarea class="edit-note" id="en-' + item.id + '" placeholder="' + t.notePh + '">' + item.editNote + '</textarea>' +
+        '<div class="ovr-actions">' +
+        '<div class="ca ca-pass" onclick="overrideStatus(' + item.id + ',\'pass\')">' + t.passBtn + '</div>' +
+        '<div class="ca ca-fail" onclick="overrideStatus(' + item.id + ',\'fail\')">' + t.failBtn + '</div>' +
+        '<button class="btn-se" onclick="saveEdit(' + item.id + ')">💾 บันทึก</button>' +
+        '<button class="btn-ce" onclick="cancelEdit(' + item.id + ')">' + t.cancel + '</button>' +
+        '</div></div>';
+    }
+    div.innerHTML =
+      '<div class="ci-top">' +
+        '<div><div class="ci-name">' + item.name + '</div>' + (item.edited ? '<div style="font-size:10px;color:var(--orange);margin-top:2px">✏️ ' + item.editBy + '</div>' : '') + '</div>' +
+        '<div style="display:flex;gap:6px;align-items:center;flex-shrink:0">' +
+          (item.critical ? '<div class="ci-critical">⚠️</div>' : '') +
+          (isPriv() ? '<div class="ca ca-edit" onclick="toggleEdit(' + item.id + ')">✏️</div>' : '') +
+          (isPriv() ? '<div onclick="deleteItem(' + item.id + ')" style="cursor:pointer;color:var(--red);font-size:16px">🗑️</div>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="ci-actions">' +
+        '<div class="ca ca-pass' + (item.status === 'pass' ? ' active' : '') + '" onclick="setStatus(' + item.id + ',\'pass\')">' + t.passBtn + '</div>' +
+        '<div class="ca ca-fail' + (item.status === 'fail' ? ' active' : '') + '" onclick="setStatus(' + item.id + ',\'fail\')">' + t.failBtn + '</div>' +
+        '<div class="ca ca-skip' + (item.status === 'skip' ? ' active' : '') + '" onclick="setStatus(' + item.id + ',\'skip\')">' + t.skipBtn + '</div>' +
+      '</div>' +
+      '<textarea class="ci-note' + (item.status === 'fail' ? ' show' : '') + (item.status === 'fail' && !item.note ? ' required' : '') + '" ' +
+        'id="note-' + item.id + '" placeholder="' + t.notePh + '" oninput="saveNote(' + item.id + ',this.value)">' + item.note + '</textarea>' +
+      '<div class="photo-sec">' +
+        '<div style="font-size:10px;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between"><span>📷 รูปภาพ</span><span style="color:var(--muted)">' + item.photos.length + '</span></div>' +
+        '<div class="photo-list">' + photosHtml + '</div>' +
+        '<label class="img-btn" for="file-' + item.id + '">📷 แนบรูป</label>' +
+        '<input class="img-input" type="file" id="file-' + item.id + '" accept="image/*" multiple onchange="addPhotos(' + item.id + ',this)"/>' +
+      '</div>' + editHtml;
+    list.appendChild(div);
+  }
+  updateProgress(); updatePhotoReqBar();
+}
+
+function addPhotos(id, input) {
+  if (!input.files) { return; }
+  for (var i = 0; i < input.files.length; i++) {
+    var f = input.files[i];
+    state.checkItems[id].photos.push(f.name);
+    state.uploadingCount++;
+    (function(file, itemId) {
+      var fd = new FormData(); fd.append('image', file);
+      fetch('https://api.imgbb.com/1/upload?key=' + IMGBB_KEY, {method:'POST', body:fd})
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d.data && d.data.url) {
+            state.checkItems[itemId].photoLinks.push(d.data.url);
+          } else {
+            // ลบชื่อไฟล์ออกถ้าอัปโหลดไม่สำเร็จ
+            var idx = state.checkItems[itemId].photos.indexOf(file.name);
+            if (idx >= 0) { state.checkItems[itemId].photos.splice(idx, 1); }
+            alert('⚠️ อัปโหลดรูป ' + file.name + ' ไม่สำเร็จ กรุณาลองใหม่');
+          }
+          state.uploadingCount = Math.max(0, state.uploadingCount - 1);
+          renderChecklist();
+        })
+        .catch(function() {
+          var idx = state.checkItems[itemId].photos.indexOf(file.name);
+          if (idx >= 0) { state.checkItems[itemId].photos.splice(idx, 1); }
+          state.uploadingCount = Math.max(0, state.uploadingCount - 1);
+          alert('⚠️ อัปโหลดรูป ' + file.name + ' ไม่สำเร็จ กรุณาลองใหม่');
+          renderChecklist();
+        });
+    })(f, id);
+  }
+  renderChecklist();
+}
+
+function removePhoto(id, pi) { state.checkItems[id].photos.splice(pi, 1); state.checkItems[id].photoLinks.splice(pi, 1); renderChecklist(); }
+function setStatus(id, s) { state.checkItems[id].status = s; renderChecklist(); }
+function saveNote(id, v) { state.checkItems[id].note = v; }
+function toggleEdit(id) { state.checkItems[id].showEdit = !state.checkItems[id].showEdit; renderChecklist(); }
+function cancelEdit(id) { state.checkItems[id].showEdit = false; renderChecklist(); }
+function overrideStatus(id, s) { state.checkItems[id].status = s; renderChecklist(); }
+function saveEdit(id) {
+  var e = el('en-' + id);
+  if (e) { state.checkItems[id].editNote = e.value; }
+  state.checkItems[id].edited = true; state.checkItems[id].editBy = state.user.name;
+  state.checkItems[id].showEdit = false; renderChecklist();
+}
+function deleteItem(id) {
+  state.checkItems = state.checkItems.filter(function(i) { return i.id !== id; });
+  for (var i = 0; i < state.checkItems.length; i++) { state.checkItems[i].id = i; }
+  renderChecklist();
+}
+function addCustomItem() {
+  var inp = el('new-item-input'); var v = inp.value.trim();
+  if (!v) { return; }
+  var id = state.checkItems.length;
+  state.checkItems.push({id:id, name:v, critical:false, status:'', note:'', photos:[], photoLinks:[], custom:true, editNote:'', edited:false, editBy:'', showEdit:false});
+  inp.value = ''; renderChecklist();
+}
+function updateProgress() {
+  var done = 0;
+  for (var i = 0; i < state.checkItems.length; i++) { if (state.checkItems[i].status !== '') { done++; } }
+  var total = state.checkItems.length;
+  var pct = total ? Math.round(done / total * 100) : 0;
+  setEl('ch-prog-txt', done + '/' + total);
+  var pb = el('ch-prog-bar'); if (pb) { pb.style.width = pct + '%'; }
+  updatePhotoReqBar();
+}
+
+function submitChecklist() {
+  var sa = el('submit-alert');
+  sa.textContent = '🔄 กำลังประมวลผล...'; sa.className = 'alert alert-warn show';
+  try {
+    if (state.uploadingCount > 0) {
+      sa.textContent = '⏳ รออัปโหลดรูปให้เสร็จก่อน (' + state.uploadingCount + ' รูปกำลังอัปโหลด...)';
+      sa.className = 'alert alert-warn show'; return;
+    }
+    var t = LANG[state.lang] || LANG.th;
+    var i, fails = [];
+    for (i = 0; i < state.checkItems.length; i++) {
+      if (state.checkItems[i].status === 'fail' && !state.checkItems[i].note.trim()) { fails.push(state.checkItems[i]); }
+    }
+    if (fails.length > 0) { sa.textContent = '⚠️ กรุณากรอกเหตุผลรายการที่ไม่ผ่านก่อนส่ง'; sa.className = 'alert alert-warn show'; return; }
+    // เช็คว่าทุก item เป็นข้ามหมด
+    var hasChecked = state.checkItems.some(function(it) { return it.status === 'pass' || it.status === 'fail'; });
+    if (!hasChecked) { sa.textContent = t.warnAllSkip; sa.className = 'alert alert-warn show'; return; }
+    var total = getTotalPhotos();
+    if (total < MIN_PHOTOS) { sa.textContent = '⚠️ ต้องแนบรูปอย่างน้อย ' + MIN_PHOTOS + ' รูป (ตอนนี้มี ' + total + ' รูป)'; sa.className = 'alert alert-err show'; return; }
+    var pass = 0, fail = 0;
+    for (i = 0; i < state.checkItems.length; i++) {
+      if (state.checkItems[i].status === 'pass') { pass++; }
+      if (state.checkItems[i].status === 'fail') { fail++; }
+    }
+    var allLinks = [];
+    for (i = 0; i < state.checkItems.length; i++) {
+      for (var j = 0; j < state.checkItems[i].photoLinks.length; j++) { allLinks.push(state.checkItems[i].photoLinks[j]); }
+    }
+    var now = new Date();
+    var currentRound = getCurrentRound();
+    var roundName = currentRound ? currentRound.name + ' (' + currentRound.time + ')' : '';
+    var rec = {
+      dept: state.currentDept,
+      icon: (DEPTS[state.currentDept] || {icon:'📋'}).icon,
+      date: now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+      by: state.user.name, role: state.user.role, factory: state.user.factory,
+      pass: pass, fail: fail, photos: total,
+      photoLinks: allLinks, items: state.checkItems.slice(), round: roundName
+    };
+    state.history.push(rec);
+    var sh = getShift(); var shift = SHIFTS[sh];
+    var cur = now.getHours() * 60 + now.getMinutes();
+    for (i = 0; i < shift.rounds.length; i++) {
+      var rm = shift.rounds[i].h * 60 + shift.rounds[i].m;
+      if (cur >= rm && cur < rm + 60 && state.completedRounds.indexOf(shift.rounds[i].id) < 0) {
+        state.completedRounds.push(shift.rounds[i].id);
+      }
+    }
+    saveRounds(); saveHistory();
+    // ถ้าเป็น review mode — บันทึก local เท่านั้น ไม่ส่ง Notion ซ้ำ
+    if (state.isReviewing && state.reviewIdx >= 0) {
+      state.history[state.reviewIdx].items = state.checkItems.slice();
+      state.history[state.reviewIdx].pass = pass;
+      state.history[state.reviewIdx].fail = fail;
+      saveHistory();
+      sa.textContent = '✅ บันทึกการแก้ไขสำเร็จ! (ไม่ได้ส่ง Notion ซ้ำ)';
+      sa.className = 'alert alert-ok show';
+      state.isReviewing = false; state.reviewIdx = -1;
+      var btn = document.querySelector('.btn-submit');
+      if (btn) { btn.innerHTML = '📤 ส่งผลการตรวจสอบ'; }
+      updateDashStats(); renderDepts(); renderRounds();
+      setTimeout(function() { goPage('dash'); }, 2000);
+      return;
+    }
+    var roundName = currentRound ? currentRound.name + ' (' + currentRound.time + ')' : '';
+    var itemsStr = '';
+    for (i = 0; i < state.checkItems.length; i++) {
+      var it = state.checkItems[i];
+      var st = it.status === 'pass' ? 'ผ่าน' : it.status === 'fail' ? 'ไม่ผ่าน' : 'ข้าม';
+      if (itemsStr.length < 490) { itemsStr += it.name + ': ' + st + (it.note ? ' (' + it.note + ')' : '') + ' | '; }
+    }
+    var params = {
+      action: 'checklist',
+      name: rec.icon + ' ' + state.currentDept + ' - ' + state.user.name,
+      dept: state.currentDept, factory: state.user.factory,
+      inspector: state.user.name, date: rec.date,
+      pass: pass, fail: String(fail),
+      items: itemsStr.substring(0, 500),
+      photos: allLinks.join(', ').substring(0, 500),
+      round: roundName,
+      summary: 'ผ่าน: ' + pass + ' | ไม่ผ่าน: ' + fail + ' | รูป: ' + total
+    };
+    var urlParts = [];
+    for (var k in params) { urlParts.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k])); }
+    var url = GAS_URL + '?' + urlParts.join('&');
+    sa.textContent = '📤 กำลังส่งข้อมูลเข้า Notion...'; sa.className = 'alert alert-warn show';
+    var img = new Image();
+    img.onload = img.onerror = function() {
+      sa.textContent = '✅ ส่ง Notion สำเร็จ! ผ่าน: ' + pass + ' | ไม่ผ่าน: ' + fail;
+      sa.className = 'alert alert-ok show';
+      updateDashStats(); renderDepts(); renderRounds();
+      setTimeout(function() { goPage('dash'); }, 2000);
+    };
+    img.src = url;
+  } catch(err) {
+    sa.textContent = '❌ Error: ' + err.message; sa.className = 'alert alert-err show';
+  }
+}
+
+function exportExcel() {
+  if (!state.checkItems.length) { alert('⚠️ ยังไม่มีรายการ Checklist'); return; }
+    var currentRound = getCurrentRound();
+    var roundName = currentRound ? currentRound.name + ' (' + currentRound.time + ')' : '';
+    var rows = [['Checklist GW'],['ชื่อ', state.user.name],['โรงงาน', state.user.factory],['แผนก', state.currentDept],['วันที่', new Date().toLocaleDateString()],['รอบ', roundName],[''],['#','รายการ','สถานะ','หมายเหตุ']];
+  for (var i = 0; i < state.checkItems.length; i++) {
+    var it = state.checkItems[i];
+    var st = it.status === 'pass' ? 'ผ่าน' : it.status === 'fail' ? 'ไม่ผ่าน' : '-';
+    rows.push([i+1, it.name, st, it.note]);
+  }
+  var csv = rows.map(function(r) { return r.map(function(c) { return '"' + (c||'').toString().replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
+  var blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8;'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href = url;
+  a.download = 'ChecklistGW_' + state.currentDept + '_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function reviewHistory(idx) {
+  var h = state.history[idx];
+  state.currentDept = h.dept;
+  state.isReviewing = true;
+  state.reviewIdx = idx;
+  state.checkItems = [];
+  for (var i = 0; i < h.items.length; i++) {
+    state.checkItems.push(Object.assign({}, h.items[i], {id:i, showEdit:false}));
+  }
+  var info = DEPTS[h.dept] || {icon:'📋'};
+  var r = roleLabel(state.user.role);
+  el('check-role-badge').textContent = r; el('check-role-badge').className = 'role-badge ' + rc(state.user.role);
+  el('ch-dept-badge').textContent = h.dept + ' ' + info.icon;
+  el('ch-inspector').textContent = '✏️ ' + state.user.name + ' (แก้ไข)';
+  el('ch-datetime').textContent = h.date;
+  el('alert-required').className = 'alert alert-warn';
+  el('submit-alert').className = 'alert';
+  el('edit-mode-bar').style.display = 'flex';
+  el('add-item-row').style.display = 'flex';
+  // เปลี่ยนปุ่มส่งเป็น "บันทึกการแก้ไข"
+  var btn = document.querySelector('.btn-submit');
+  if (btn) { btn.innerHTML = '💾 บันทึกการแก้ไข (ไม่ส่ง Notion ซ้ำ)'; }
+  renderChecklist(); goPage('check');
+}
+
+// SETTINGS
+var settingsDept = '';
+function renderSettingsPage() {
+  var factoryDepts = FACTORY_DEPTS[state.user.factory] || [];
+  if (!settingsDept || factoryDepts.indexOf(settingsDept) < 0) { settingsDept = factoryDepts[0] || ''; }
+  var tabsHtml = '';
+  for (var i = 0; i < factoryDepts.length; i++) {
+    var d = factoryDepts[i];
+    var active = d === settingsDept;
+    var info = DEPTS[d] || {icon:'📋'};
+    tabsHtml += '<div onclick="switchSettingsDept(\'' + d + '\')" style="background:' + (active ? 'rgba(30,144,255,0.2)' : 'rgba(255,255,255,0.04)') + ';border:0.5px solid ' + (active ? 'var(--blue)' : 'rgba(255,255,255,0.1)') + ';border-radius:20px;padding:5px 14px;font-size:11px;color:' + (active ? 'var(--blue)' : 'var(--muted)') + ';cursor:pointer">' + info.icon + ' ' + d + '</div>';
+  }
+  el('settings-dept-tabs').innerHTML = tabsHtml;
+  var items = getDeptItems(settingsDept);
+  var list = el('settings-items-list'); list.innerHTML = '';
+  for (var j = 0; j < items.length; j++) {
+    var it = items[j];
+    var div = document.createElement('div');
+    div.style.cssText = 'background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px';
+    div.innerHTML = '<div style="flex:1;font-size:13px;color:#fff">' + it.name + (it.critical ? ' <span style="font-size:10px;color:var(--red);background:rgba(255,77,77,0.1);border:0.5px solid rgba(255,77,77,0.3);border-radius:20px;padding:1px 6px">⚠️</span>' : '') + '</div>' +
+      '<div style="display:flex;gap:6px">' +
+      '<button onclick="editSettingsItem(' + j + ')" style="background:rgba(30,144,255,0.1);border:0.5px solid rgba(30,144,255,0.3);border-radius:6px;padding:4px 8px;color:var(--blue);font-size:11px;cursor:pointer">✏️</button>' +
+      '<button onclick="toggleCritical(' + j + ')" style="background:rgba(245,166,35,0.1);border:0.5px solid rgba(245,166,35,0.3);border-radius:6px;padding:4px 8px;color:var(--orange);font-size:11px;cursor:pointer">⚠️</button>' +
+      '<button onclick="deleteSettingsItem(' + j + ')" style="background:rgba(255,77,77,0.1);border:0.5px solid rgba(255,77,77,0.3);border-radius:6px;padding:4px 8px;color:var(--red);font-size:11px;cursor:pointer">🗑️</button>' +
+      '</div>';
+    list.appendChild(div);
+  }
+  if (items.length === 0) { list.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px">ยังไม่มีรายการ</div>'; }
+}
+function switchSettingsDept(d) { settingsDept = d; renderSettingsPage(); }
+function getSettingsItems() {
+  try { var s = localStorage.getItem('items_' + settingsDept); if (s) { return JSON.parse(s); } } catch(e) {}
+  return (DEPTS[settingsDept] || {items:[]}).items.map(function(it) { return {name:it.name, critical:it.critical}; });
+}
+function saveSettingsLocal(items) { try { localStorage.setItem('items_' + settingsDept, JSON.stringify(items)); } catch(e) {} }
+function addSettingsItem() {
+  var inp = el('settings-new-item'); var v = inp.value.trim(); if (!v) { return; }
+  var critical = el('settings-critical').checked;
+  var items = getSettingsItems(); items.push({name:v, critical:critical});
+  saveSettingsLocal(items); inp.value = ''; el('settings-critical').checked = false; renderSettingsPage();
+  var a = el('settings-alert'); a.textContent = '✅ เพิ่มแล้ว'; a.className = 'alert alert-ok show';
+}
+function deleteSettingsItem(i) { var items = getSettingsItems(); items.splice(i, 1); saveSettingsLocal(items); renderSettingsPage(); }
+function toggleCritical(i) { var items = getSettingsItems(); items[i].critical = !items[i].critical; saveSettingsLocal(items); renderSettingsPage(); }
+function editSettingsItem(i) {
+  var items = getSettingsItems();
+  var n = prompt('แก้ไขรายการ:', items[i].name);
+  if (n && n.trim()) { items[i].name = n.trim(); saveSettingsLocal(items); renderSettingsPage(); }
+}
+function syncUsersFromNotion() {
+  var a = el('settings-alert');
+  a.textContent = '⏳ กำลัง Sync...'; a.className = 'alert alert-warn show';
+  try { localStorage.removeItem('gw_users'); } catch(e) {}
+  fetch(GAS_URL + '?action=getusers')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.success && d.users) {
+        state.users = d.users.filter(function(u) { return u.name && u.pass; });
+        try { localStorage.setItem('gw_users', JSON.stringify(state.users)); } catch(e) {}
+        a.textContent = '✅ Sync สำเร็จ! พบ ' + state.users.length + ' บัญชี';
+        a.className = 'alert alert-ok show';
+      } else {
+        a.textContent = '❌ Sync ไม่สำเร็จ';
+        a.className = 'alert alert-err show';
+      }
+      setTimeout(function() { a.className = 'alert'; }, 3000);
+    })
+    .catch(function(e) {
+      a.textContent = '❌ Error: ' + e.message;
+      a.className = 'alert alert-err show';
+    });
+}
+function clearAllUsers() {
+  if (confirm('ล้างรายชื่อพนักงานทั้งหมดออกจากระบบ? (บัญชี Admin ยังคงอยู่)')) {
+    state.users = [];
+    try { localStorage.removeItem('gw_users'); } catch(e) {}
+    var a = el('settings-alert');
+    a.textContent = '✅ ล้างรายชื่อพนักงานเรียบร้อยแล้ว';
+    a.className = 'alert alert-ok show';
+    setTimeout(function() { a.className = 'alert'; }, 3000);
+  }
+}
+function saveSettingsItems() {
+  var a = el('settings-alert'); a.textContent = '✅ บันทึกรายการตรวจ ' + settingsDept + ' เรียบร้อย!'; a.className = 'alert alert-ok show';
+  setTimeout(function() { a.className = 'alert'; }, 3000);
+}
+function resetSettingsItems() {
+  if (confirm('Reset รายการตรวจ ' + settingsDept + ' กลับค่าเริ่มต้น?')) {
+    try { localStorage.removeItem('items_' + settingsDept); } catch(e) {}
+    renderSettingsPage();
+  }
+}
+
+function goPage(p) {
+  document.querySelectorAll('.page').forEach(function(e) { e.classList.remove('active'); });
+  el('pg-' + p).classList.add('active');
+  document.querySelectorAll('.bn-item').forEach(function(b) { b.classList.remove('active'); });
+  var bn = el('bn-' + p); if (bn) { bn.classList.add('active'); }
+  window.scrollTo(0, 0);
+  if (p === 'dash') { renderRounds(); renderHistory(); renderWeeklyChart(); }
+  if (p === 'settings') { renderSettingsPage(); }
+}
+
+function toggleAI() { el('ai-panel').classList.toggle('open'); }
+function sendAI() {
+  var inp = el('ai-input'); var msg = inp.value.trim(); if (!msg) { return; }
+  var msgs = el('ai-msgs');
+  msgs.innerHTML += '<div class="ai-msg user">' + msg + '</div>';
+  setTimeout(function() { msgs.innerHTML += '<div class="ai-msg bot">🤖 กรุณาหยุดเครื่อง ถ่ายรูป แจ้งหัวหน้า</div>'; msgs.scrollTop = msgs.scrollHeight; }, 600);
+  inp.value = '';
+}
+
+function showModal(type) {
+  var c = el('modal-content');
+  var t = LANG[state.lang] || LANG.th;
+  if (type === 'register') {
+    c.innerHTML =
+      '<h3>' + t.regTitle + '</h3>' +
+      '<div style="font-size:10px;color:var(--muted);margin-bottom:5px">' + t.nameLbl + '</div>' +
+      '<input class="fi fw" id="reg-name" placeholder="' + t.namePh + '"/>' +
+      '<div style="font-size:10px;color:var(--muted);margin-bottom:5px">' + t.factoryLbl + '</div>' +
+      '<div class="sw" style="margin-bottom:12px">' +
+        '<select class="fs" id="reg-factory" onchange="updateRegDept()">' +
+          '<option value="">' + t.factoryPh + '</option>' +
+          '<option value="วังแพค">วังแพค</option>' +
+          '<option value="แกรนด์วัง">แกรนด์วัง</option>' +
+        '</select><i>▾</i>' +
+      '</div>' +
+      '<div style="font-size:10px;color:var(--muted);margin-bottom:5px">' + t.deptLbl + '</div>' +
+      '<div class="sw" style="margin-bottom:12px">' +
+        '<select class="fs" id="reg-dept"><option value="">' + t.deptPh + '</option></select><i>▾</i>' +
+      '</div>' +
+      '<div style="font-size:10px;color:var(--muted);margin-bottom:5px">' + t.passLbl + '</div>' +
+      '<input class="fi fw" id="reg-pass" type="password" placeholder="' + t.passPh + '"/>' +
+      '<div id="reg-alert" class="alert alert-err" style="margin-top:8px"></div>' +
+      '<div class="modal-btns">' +
+        '<button class="btn-mc" onclick="closeModal()">' + t.cancel + '</button>' +
+        '<button class="btn-mok" onclick="doRegister()">' + t.regSubmit + '</button>' +
+      '</div>';
+  }
+  el('modal-overlay').className = 'modal-overlay open';
+}
+
+function doRegister() {
+  var name = el('reg-name').value.trim();
+  var factory = el('reg-factory').value;
+  var dept = el('reg-dept').value;
+  var pass = el('reg-pass').value;
+  var ra = el('reg-alert');
+  if (!name || !pass || !factory || !dept) { ra.textContent = '⚠️ กรุณากรอกข้อมูลให้ครบ'; ra.className = 'alert alert-err show'; return; }
+  var allUsers = ACCOUNTS.concat(state.users);
+  for (var i = 0; i < allUsers.length; i++) {
+    if (allUsers[i].name === name) { ra.textContent = '⚠️ ชื่อนี้มีอยู่แล้ว'; ra.className = 'alert alert-err show'; return; }
+  }
+  ra.textContent = '⏳ กำลังสมัคร...'; ra.className = 'alert alert-warn show';
+  var url = GAS_URL + '?action=register&name=' + encodeURIComponent(name) + '&pass=' + encodeURIComponent(pass) + '&factory=' + encodeURIComponent(factory) + '&dept=' + encodeURIComponent(dept);
+  var img = new Image();
+  img.onload = img.onerror = function() {
+    state.users.push({name:name, pass:pass, role:'staff', factory:factory, dept:dept});
+    try { localStorage.setItem('gw_users', JSON.stringify(state.users)); } catch(e) {}
+    closeModal();
+    var alertEl = el('login-alert');
+    alertEl.textContent = t.regOk; alertEl.className = 'alert alert-ok show';
+    el('inp-name').value = name; el('inp-pass').value = pass;
+    el('inp-factory').value = factory; updateLoginDept();
+    setTimeout(function() { el('inp-dept').value = dept; }, 100);
+  };
+  img.src = url;
+}
+
+function closeModal() { el('modal-overlay').className = 'modal-overlay'; }
+el('modal-overlay').addEventListener('click', function(e) { if (e.target === this) { closeModal(); } });
+loadUsersFromNotion();
+setLang('th');
+</script>
+</body>
+</html>
